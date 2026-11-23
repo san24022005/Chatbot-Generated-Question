@@ -54,58 +54,26 @@ def ensure_models_loaded() -> None:
 
 
 def _generate_question(context: dict[str, Any]) -> str:
-    history = context.get("recent_history", [])
-    history_lines = []
-    if isinstance(history, list):
-        for turn in history[-4:]:
-            if not isinstance(turn, dict):
-                continue
-            analysis = turn.get("analysis", {})
-            corrected = analysis.get("corrected_text", "") if isinstance(analysis, dict) else ""
-            history_lines.append(
-                f"Question: {turn.get('question', '')}\n"
-                f"Learner answer: {turn.get('answer', '')}\n"
-                f"Corrected answer: {corrected}\n"
-                f"Related context: {turn.get('expanded_text', '')}"
-            )
+    context_text = str(context.get("latest_expanded_text", "")).strip()
+    if not context_text:
+        raise RuntimeError("Question generation requires expanded context from the contextual model.")
 
-    previous_questions = context.get("previous_questions", [])
-    prompt = "\n".join(
-        [
-            "Create one natural, open-ended English follow-up question.",
-            f"Topic: {context.get('topic', '')}",
-            f"Learner level: {context.get('learner_level', 'beginner')}",
-            f"Learning strategy: {context.get('strategy', 'follow_up')}",
-            f"Latest original answer: {context.get('latest_answer', '')}",
-            f"Latest corrected answer: {context.get('latest_corrected_answer', '')}",
-            f"New related context: {context.get('latest_expanded_text', '')}",
-            "Recent conversation:\n" + "\n\n".join(history_lines),
-            "Earlier questions:\n" + "\n".join(previous_questions)
-            if isinstance(previous_questions, list)
-            else "",
-            "New question:",
-        ]
-    )
+    raw_history = context.get("recent_history", [])
+    history = [
+        {
+            "question": str(turn.get("question", "")),
+            "answer": str(turn.get("answer", "")),
+        }
+        for turn in raw_history[-5:]
+        if isinstance(turn, dict)
+    ] if isinstance(raw_history, list) else []
+
     if MODELS.get("question") is None:
         raise RuntimeError("The question model is not available.")
-    return generate_questions(prompt)
+    return generate_questions(context_text, history)
 
 
-CONVERSATION_MANAGER = ConversationManager(
-    question_generator=_generate_question,
-    fallback_questions=[
-        "What do you usually do after school?",
-        "Describe your favorite place to study and explain why you like it.",
-        "How has technology changed the way people communicate?",
-        "What are the advantages and disadvantages of learning English online?",
-        "Tell me about a memorable trip you have taken.",
-        "How do you usually spend your weekends?",
-        "What skill would you most like to improve, and why?",
-        "What is something new you learned recently?",
-        "How do you prepare when you have an important challenge?",
-        "What would you like to achieve in the next few years?",
-    ],
-)
+CONVERSATION_MANAGER = ConversationManager(question_generator=_generate_question)
 
 
 def _normalize_text(value: str) -> str:
@@ -438,6 +406,61 @@ def generate_questions_endpoint():
         return jsonify({"success": False, "error": "The question model returned no result."}), 502
     questions = [line.strip() for line in generated.splitlines() if line.strip()]
     return jsonify({"success": True, "context": context, "questions": questions or [generated]})
+
+
+@app.route("/api/generate-contextual-text", methods=["POST"])
+def generate_contextual_text_endpoint():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"success": False, "error": "Request body must be a JSON object."}), 400
+
+    topic = data.get("topic", "")
+    corrected_answer = data.get("corrected_answer", "")
+    learner_level = data.get("learner_level", "beginner")
+    conversation_history = data.get("conversation_history", [])
+
+    if not isinstance(topic, str):
+        return jsonify({"success": False, "error": "Topic must be a string."}), 400
+    if not isinstance(corrected_answer, str):
+        return jsonify({"success": False, "error": "Corrected answer must be a string."}), 400
+    if not isinstance(learner_level, str):
+        return jsonify({"success": False, "error": "Learner level must be a string."}), 400
+    if not isinstance(conversation_history, list):
+        return jsonify({"success": False, "error": "Conversation history must be a list."}), 400
+
+    topic = _normalize_text(topic)
+    corrected_answer = _normalize_text(corrected_answer)
+    learner_level = _normalize_text(learner_level)
+    if not topic or not corrected_answer:
+        return jsonify({"success": False, "error": "Topic and corrected answer are required."}), 400
+
+    try:
+        contextual_text = generate_contextual_text(
+            topic=topic,
+            conversation_history=conversation_history,
+            corrected_answer=corrected_answer,
+            learner_level=learner_level or "beginner",
+        )
+    except Exception as exc:
+        LOGGER.exception("Contextual text endpoint inference failed")
+        return jsonify(
+            {
+                "success": False,
+                "error": f"The contextual text model could not process the input: {type(exc).__name__}.",
+            }
+        ), 503
+
+    if not contextual_text:
+        return jsonify({"success": False, "error": "The contextual text model returned no result."}), 502
+    return jsonify(
+        {
+            "success": True,
+            "topic": topic,
+            "corrected_answer": corrected_answer,
+            "learner_level": learner_level or "beginner",
+            "contextual_text": contextual_text,
+        }
+    )
 
 
 @app.route("/api/chat", methods=["GET"])

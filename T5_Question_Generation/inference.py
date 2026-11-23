@@ -1,25 +1,28 @@
-import torch
-from transformers import T5Tokenizer, T5ForConditionalGeneration
+import sys
+from pathlib import Path
 
-def generate_question(context: str, conversation_history: list, max_new_tokens: int = 64) -> str:
-    device = "cuda" if torch.cuda.is_available() else "cpu"
-    tokenizer = T5Tokenizer.from_pretrained('./model')
-    model = T5ForConditionalGeneration.from_pretrained('./model').to(device)
+PROJECT_DIR = Path(__file__).resolve().parents[1]
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
 
-    history_parts = []
-    for turn in conversation_history:
-        history_parts.append(f"Question: {turn['question']} Answer: {turn['answer']}")
-    history_str = " ".join(history_parts)
+from model_loader import (
+    generate_question_with_model,
+    load_local_t5_model,
+)
 
-    input_text = f"generate next question: context: {context} history: {history_str}"
-    inputs = tokenizer(input_text, return_tensors="pt", max_length=512, truncation=True).to(device)
 
-    with torch.no_grad():
-        outputs = model.generate(
-            inputs["input_ids"],
-            max_length=max_new_tokens,
-            num_beams=4,
-            repetition_penalty=2.5,
-            early_stopping=True
-        )
-    return tokenizer.decode(outputs[0], skip_special_tokens=True)
+MODEL_DIR = Path(__file__).resolve().parent / "model"
+
+
+def generate_question(
+    context: str,
+    conversation_history: list[dict[str, str]] | None = None,
+    max_new_tokens: int = 64,
+) -> str:
+    model = load_local_t5_model(model_dir=MODEL_DIR, tokenizer_dir=MODEL_DIR)
+    return generate_question_with_model(
+        model,
+        context,
+        conversation_history,
+        max_new_tokens=max_new_tokens,
+    )

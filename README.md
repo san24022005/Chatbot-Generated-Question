@@ -37,6 +37,8 @@ này khi khởi chạy.
 │   └── run.py                          # Chạy thử model sửa ngữ pháp
 ├── test_generated_question/
 │   └── run.py                          # Chạy thử model tạo câu hỏi
+├── test_contextual_text/
+│   └── run.py                          # Chạy thử model sinh đoạn văn ngữ cảnh
 ├── templates/
 │   └── index.html                      # Giao diện chatbot
 ├── T5_Check_Grammar/
@@ -92,13 +94,33 @@ Ví dụ:
 python .\test_generated_question\run.py --text "I once visited Da Lat with my family. We enjoyed the cool weather, beautiful scenery, and delicious food. It was an unforgettable trip."
 ```
 
+Kiểm thử mô hình sinh đoạn văn ngữ cảnh
+
+```powershell
+python .\test_contextual_text\run.py --topic "Travel" --answer "I visited Da Lat with my family."
+```
+Ví dụ:
+
+```powershell
+python .\test_contextual_text\run.py --topic "Travel" --answer "I visited Da Lat with my family. We enjoyed the cool weather and beautiful scenery."
+```
+
 Bỏ `--text "..."` để nhập một đoạn văn bản trực tiếp khi chương trình hỏi.
-Kết quả lần lượt là văn bản đã sửa lỗi ngữ pháp và câu hỏi được tạo từ đoạn
-văn bản. Các lệnh yêu cầu tệp model và tokenizer tương ứng có sẵn; lỗi nạp
-model sẽ được hiển thị thay vì chuyển sang kết quả dự phòng.
+Kết quả lần lượt là văn bản đã sửa lỗi ngữ pháp, câu hỏi được tạo từ đoạn văn
+bản và đoạn văn ngữ cảnh mở rộng từ câu trả lời. Các lệnh yêu cầu tệp model
+và tokenizer tương ứng có sẵn; lỗi nạp model sẽ được hiển thị thay vì chuyển
+sang kết quả dự phòng.
 
 Model sửa ngữ pháp nhận tiền tố tác vụ `grammar correction:` trước văn bản đầu
-vào để tránh tự ý bỏ nội dung khi trả kết quả.
+vào để tránh tự ý bỏ nội dung khi trả kết quả. Mô hình sinh đoạn văn ngữ cảnh
+nhận `topic`, lịch sử hội thoại, `corrected_answer` và `learner_level` để tạo
+một đoạn văn ngắn, tự nhiên và phù hợp với độ khó người học.
+
+Mô hình sinh câu hỏi được tiền xử lý từ CoQA theo từng lượt: input có dạng
+`generate next question: context: {story} history: {các lượt hỏi/đáp trước}`,
+với tối đa 5 lượt lịch sử; target là câu hỏi tại lượt hiện tại. CLI và chatbot
+dùng cùng định dạng này. Trong chatbot, đoạn văn mở rộng từ model ngữ cảnh là
+`context`, còn lịch sử chỉ chứa cặp câu hỏi và câu trả lời của người học.
 
 ## Cài đặt thư viện
 

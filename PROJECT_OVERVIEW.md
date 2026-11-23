@@ -63,8 +63,8 @@ chat sẽ báo lỗi dịch vụ; không có kết quả giả để thay thế.
 - `conversation_manager.py`: lịch sử, mức độ khó, điều phối lượt và chống lặp.
 - `templates/index.html`: giao diện chat tối giản và tương thích màn hình nhỏ.
 - `test_conversation_manager.py`: kiểm thử logic hội thoại và API với model stub.
-- `test_check_grammar/run.py`, `test_generated_question/run.py`: script chạy thử
-  riêng hai model tương ứng.
+- `test_check_grammar/run.py`, `test_generated_question/run.py`,
+  `test_contextual_text/run.py`: script chạy thử riêng ba model tương ứng.
 
 ## Chạy và kiểm thử
 

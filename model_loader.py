@@ -100,6 +100,8 @@ def _generate(
     max_output_tokens: int,
     no_repeat_ngram_size: int = 0,
     max_input_tokens: int | None = None,
+    repetition_penalty: float | None = None,
+    early_stopping: bool | None = None,
 ) -> str:
     input_token_limit = min(
         loaded_model.max_input_tokens,
@@ -112,14 +114,19 @@ def _generate(
         max_length=input_token_limit,
     )
     encoded = {key: value.to(loaded_model.model.device) for key, value in encoded.items()}
+    generation_options: dict[str, Any] = {
+        "max_new_tokens": max_output_tokens,
+        "num_beams": 4,
+        "do_sample": False,
+        "no_repeat_ngram_size": no_repeat_ngram_size,
+    }
+    if repetition_penalty is not None:
+        generation_options["repetition_penalty"] = repetition_penalty
+    if early_stopping is not None:
+        generation_options["early_stopping"] = early_stopping
+
     with torch.inference_mode():
-        output_ids = loaded_model.model.generate(
-            **encoded,
-            max_new_tokens=max_output_tokens,
-            num_beams=4,
-            do_sample=False,
-            no_repeat_ngram_size=no_repeat_ngram_size,
-        )
+        output_ids = loaded_model.model.generate(**encoded, **generation_options)
     return loaded_model.tokenizer.decode(output_ids[0], skip_special_tokens=True).strip()
 
 
@@ -146,10 +153,40 @@ def check_grammar(text: str) -> str:
     return generate_grammar_correction(loaded, text)
 
 
-def generate_questions(context: str) -> str:
+def build_question_generation_input(
+    context: str,
+    conversation_history: list[dict[str, str]] | None = None,
+) -> str:
+    history_text = " ".join(
+        f"Question: {turn['question'].strip()} Answer: {turn['answer'].strip()}"
+        for turn in (conversation_history or [])[-5:]
+    )
+    return f"generate next question: context: {context.strip()} history: {history_text}"
+
+
+def generate_question_with_model(
+    loaded_model: LoadedModel,
+    context: str,
+    conversation_history: list[dict[str, str]] | None = None,
+    max_new_tokens: int = 64,
+) -> str:
+    input_text = build_question_generation_input(context, conversation_history)
+    return _generate(
+        loaded_model,
+        input_text,
+        max_output_tokens=max_new_tokens,
+        no_repeat_ngram_size=2,
+        repetition_penalty=2.5,
+        early_stopping=True,
+    )
+
+
+def generate_questions(
+    context: str,
+    conversation_history: list[dict[str, str]] | None = None,
+) -> str:
     loaded = get_question_model()
-    input_text = f"generate questions: {context.strip()}"
-    return _generate(loaded, input_text, max_output_tokens=512, no_repeat_ngram_size=2)
+    return generate_question_with_model(loaded, context, conversation_history)
 
 
 def generate_contextual_text(

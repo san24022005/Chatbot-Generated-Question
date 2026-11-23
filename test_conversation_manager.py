@@ -226,7 +226,7 @@ class FlaskConversationTests(unittest.TestCase):
         )
         self.client = app_module.app.test_client()
 
-    def test_question_prompt_avoids_echoing_instruction(self):
+    def test_question_prompt_uses_context_and_coqa_history(self):
         context = {
             "topic": "Travel",
             "learner_level": "beginner",
@@ -240,10 +240,28 @@ class FlaskConversationTests(unittest.TestCase):
         with patch.object(app_module, "generate_questions", return_value="What did you enjoy?") as generate:
             question = app_module._generate_question(context)
 
-        prompt = generate.call_args.args[0]
         self.assertEqual(question, "What did you enjoy?")
-        self.assertIn("New question:", prompt)
-        self.assertNotIn("Do not repeat a previous question", prompt)
+        generate.assert_called_once_with("Da Lat is known for its cool weather.", [])
+
+    def test_question_prompt_uses_expanded_text_and_last_five_turns(self):
+        context = {
+            "latest_expanded_text": "The museum displays art from many periods.",
+            "recent_history": [
+                {"question": f"Question {index}?", "answer": f"Answer {index}."}
+                for index in range(6)
+            ],
+        }
+        with patch.object(app_module, "generate_questions", return_value="What did you see?") as generate:
+            question = app_module._generate_question(context)
+
+        self.assertEqual(question, "What did you see?")
+        generate.assert_called_once_with(
+            "The museum displays art from many periods.",
+            [
+                {"question": f"Question {index}?", "answer": f"Answer {index}."}
+                for index in range(1, 6)
+            ],
+        )
 
     def test_http_history_is_preserved_across_requests(self):
         created = self.client.post("/api/new-chat", json={"max_turns": 4})
@@ -373,14 +391,26 @@ class FlaskConversationTests(unittest.TestCase):
     def test_standalone_model_apis_remain_available(self):
         app_module.check_grammar = lambda text: "Corrected text."
         app_module.generate_questions = lambda context: "What do you enjoy?"
+        app_module.generate_contextual_text = lambda **kwargs: "A short contextual paragraph about the topic."
 
         grammar = self.client.post("/api/check-grammar", json={"text": "Text."})
         questions = self.client.post("/api/generate-questions", json={"context": "A short story."})
+        contextual = self.client.post(
+            "/api/generate-contextual-text",
+            json={
+                "topic": "Travel",
+                "corrected_answer": "I visited Da Lat with my family.",
+                "conversation_history": [{"question": "Where did you go?", "answer": "Da Lat."}],
+                "learner_level": "beginner",
+            },
+        )
 
         self.assertEqual(grammar.status_code, 200)
         self.assertEqual(grammar.get_json()["corrected_text"], "Corrected text.")
         self.assertEqual(questions.status_code, 200)
         self.assertEqual(questions.get_json()["questions"], ["What do you enjoy?"])
+        self.assertEqual(contextual.status_code, 200)
+        self.assertEqual(contextual.get_json()["contextual_text"], "A short contextual paragraph about the topic.")
 
 
 if __name__ == "__main__":
