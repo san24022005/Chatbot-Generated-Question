@@ -1,0 +1,238 @@
+General Note
+--------------
+
+This README covers the revised version of the CLC FCE Dataset.
+This is referred to hereafter as CLC FCE v1.1 to distinguish it from the version originally released in 2010.
+The original version is referred to hereafter as CLC FCE v1.0.
+
+Contributors to the revised version are as follows:
+From Cambridge University, Oeistein Andersen, Chris Bryant, Marek Rei.
+From Cambridge Assessment English, David Dursun, Mark Brenchley, Massimo Innamorati.
+
+
+Release Conditions
+--------------------
+
+This dataset is released for non-commercial research and educational purposes only.
+Please refer to the licence for specific terms of use.
+By downloading and using this dataset you agree to this licence.
+
+
+Referencing the Dataset
+-------------------------
+
+As before, please continue to reference the following paper if you are using this dataset:
+
+@inproceedings{aa2011,
+author = {Yannakoudakis, Helen and Briscoe, Ted and Medlock, Ben},
+booktitle = {The 49th Annual Meeting of the Association for Computational Linguistics: Human Language Technologies},
+title = {A New Dataset and Method for Automatically Grading {ESOL} Texts},
+year = {2011}
+}
+
+To distinguish it from the original version, please also note your specific use of CLC FCE v1.1, as opposed to CLC FCE v1.0.
+
+
+v1.1 Change Notes
+-----------------
+The revised version was intended to improve the information within the original version in a number of ways. These are as follows:
+
+(1) Additional information about the applicable exam has been included as a PDF facsimile of the writing section from the FCE Handbook 2001.
+
+(2) The mark scheme information has been updated, with reference now provided to the operative FCE handbook at the time (see the above-mentioned PDF file).
+
+(3) A number of missing scores have been added and some originally mistranscribed or otherwise inaccurate scores have been corrected.
+
+(4) The original multi-mark scores at answer level for the 97 evaluation scripts have been sourced and included.
+
+(5) The original composite banded scoring information for each task has been mapped to a 0--20 point integer scale, with the combined script level score on a 0--40 scale.
+
+(6) The 'outlier' scripts (see below) have been remapped to a 0--40 scale for consistenency and also detokenised and split into two answers for greater authenticity.
+    The original scripts from which the outliers were generated have been added to this new release, complete with scores and error annotation.
+
+(7) Prompt formatting has been improved along a number of dimensions. Specifically:
+    (a) Prompts have been split into rubric and the actual prompt text. The prompt text is the part that was inside <q>...</q> in the previous version with the remainder defined as rubric.
+    (b) The plain text representation has been improved with square brackets used to mark up the comment portions of the prompts as originally provided to the candidates in the question paper.
+	An example of said comment mark-up can be seen from p. 21 of the included FCE Handbook PDF extract.
+	Here, where the prompt text includes the comment "Only July because...", the plain text equivalent would be "When would you like to travel? [Only July because...]".
+    (c) 'Write a letter...' in Question 1 has been moved to the rubric and replaced by 'Write your letter.' in place for increased consistency with Questions 2 to 5;
+    (d) The first part of Question 5 has been moved to the rubric, with the words 'Either' and 'Or' deleted as they make little sense when split into 5a and 5b.
+
+
+The Cambridge Learner Corpus
+------------------------------
+
+The dataset is part of the Cambridge Learner Corpus (CLC).
+The CLC is a collaborative project developed between Cambridge University Press and Cambridge Assessment.
+It is a large collection of texts produced by English language learners from around the world, sitting L2 English exams produced by Cambridge Assessment English.
+
+CLC link:
+https://www.cambridge.org/elt/corpus/learner_corpus2.htm
+
+Cambridge Assessment English link:
+https://www.cambridgeenglish.org/
+
+
+First Certificate in English (FCE) exams
+------------------------------------------
+
+This dataset releases anonymised CLC scripts from candidates taking the First Certificate in English (FCE) exam.
+The FCE exam is designed to assess English at an upper-intemediate level, as mapped to Level B2 of the Common European Framework of Reference for Languages (CEFR).
+For more detailed information on the FCE exam, see the included PDF facsimile of the writing section from the FCE Handbook 2001.
+This is extracted directly from the applicable handbook for the exam.
+
+Specifically, we release 1,244 scripts from 1,244 candidates.
+Of these, 1,141 scripts are taken from the 2000 examination year, constituting the original training set, which is now divided into 1,061 training scripts and 80 development scripts.
+Additionally, 103 scripts are taken from the 2001 examination year, with 97 used for the primary evaluation set and a further 6 used for the validity tests.
+The 97 evaluation scripts were additionally remarked by 4 senior certified examiners. These marks are also provided with the dataset.
+
+Each script generally contains two distinct texts (referred to as "answers"), reflecting the structure of the FCE Writing paper. However, some candidate responses only contain one answer, and one contains four (although the third and fourth will have been ignored by the examiner).
+This asks candidates to produce free-text answers in response to two equally-weighted tasks.
+The first ("Part 1") task is a compulsory question asked of all candidates.
+The second ("Part 2") task allows candidates a choice of one task from a choice of 4.
+Collectively, the tasks cover the following genres, all written for a given purpose and target reader: letters, articles, reports, compositions, stories.
+
+Answers to each of these tasks are annotated with the original raw band scores as provided by examiners. For the new release, these band scores have been mapped to a 0--20 scale. Finally, an overall script level mark (in the range 0--40) is assigned to both tasks, reflecting the sum of each underlying part, together with an adjustment at script level for QA purposes where appropriate to ensure overall examiner consistency.
+
+In addition to the candidate scores, texts are further annotated using meta-data relating to: question prompts, candidate L1 and age, lexico-grammatical errors.
+
+All texts are provided in the original XML format, with a derived JSON format also available as part of the v1.1 release.
+
+For general information on the CEFR itself, see
+https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions
+
+
+Mark Scheme
+-------------
+
+The FCE mark scheme consists of two components.
+
+The first mark scheme component is a general impression mark scheme, interpreted at FCE level.
+This summarises the general content, organisation and cohesion, range of structures and vocabulary, register and format, and target reader as indicated in the task.
+For specific details of this component, see p. 19 of the FCE Handbook 2001 of which a PDF extract is included with this release.
+
+The second component is a task specific mark scheme, which focused on criteria specific to each particular task.
+Candidates are penalised for inadequately dealing with the requirements of the task-specific mark scheme.
+For specific details of this component, see pp. 22--27 of the FCE Handbook 2001 PDF extract.
+
+Candidates are generally asked to write 120--180 words for each task.
+For answers that are below length, examiners are expected to adjust the maximum mark and the mark given proportionately.
+For answers that are over length, the examiner is expeted to draw a line at the approximate place where the correct length is reached and direct close assessment to what comes before this. However, credit is given for relevant material appearing later.
+
+Poor handwriting, spelling or punctuation are not specifically penalised.
+However, examiners may adjust the overall impression mark if it is felt that communication is impeded.
+American usage and spelling are acceptable.
+
+The examiner's first priority is to credit candidates' efforts at communication, reflecting the focus of Cambridge English on learners' ability to successfully communicate in English.
+However, candidates are penalised for inclusion of content irrelevant to the task set.
+
+
+Question Prompts
+------------------
+
+Alongside the candidate texts, we provide the associated question prompts.
+
+For a typical prompt as provided to the candidate, see p. 20 of the FCE Writing Handbook 2001 PDF extract included with this release.
+
+Note that there is no overlap between the prompts for the 2000 training scripts and those for the 2001 testing scripts.
+
+Question papers (sets of prompts) are identified by session: examination code (0101, 0102, 0103), year (2000 or 2001) and  month (01: June, 02: December, 03: March).
+The 'session' and 'q' (question number) fields can be used to link each answer to its prompt.
+
+
+Error Annotation
+------------------
+
+Each script has been manually tagged with information about the linguistic errors committed, using a taxonomy of approximately 80 error types (Nicholls, 2003: 'The Cambridge Learner Corpus - error coding and analysis for lexicography and ELT', Proceedings of the Corpus Linguistics 2003 conference, pp. 572--581).
+Below is a list of example error-coded sentences:
+
+1. the pop stars, who <e type="TV"><i>will sing</i><c>sang</c></e> at the concert
+
+In this sentence TV denotes an incorrect tense of verb error, future 'will sing' where the context requires past 'sang'.
+
+2. if famous people <e type="AGV"><i>is</i><c>are</c></e> always followed by journalists
+
+In this sentence AGV denotes a verb agreement error.
+
+3. I will give you all <e type="MD"><c>the</c></e> information you need and ask some questions.
+
+In this sentence MD denotes a missing determiner error.
+
+4. which caused me <e type="UD"><i>a</i></e> <e type="FN"><i><e type="RN"><i>trouble</i><c>problem</c></e></i><c>problems</c></e>.
+
+In this sentence we have a nested error; RN denotes a 'replace noun' error, while FN denotes a 'wrong noun form' error.
+The JSON format, which does not allow for nested errors, encodes this as a single change from 'trouble' to 'problems', but uses the compound error tag 'FN(RN)' to show that this was originally tagged as a nested error.
+
+
+Validity Tests
+---------------
+
+6 high-scoring FCE scripts from the examination year 2001 were further modified in each of the following ways:
+
+i. Randomly order:
+(a) word unigrams within a sentence
+(b) word bigrams within a sentence
+(c) word trigrams within a sentence
+(d) sentences within a script
+ii. Swap words that have the same PoS within a sentence
+
+Using the above modifications, we created 30 'outlier' texts (5 versions of each of the 6 originals), which were given to an ESOL examiner for marking.
+These 'outlier' texts as well as their marks are also provided with the dataset.
+Note that, unlike the original scripts, these modified scripts were marked directly at the script level on a 0--20 scale.  For consistency, these scores have been doubled to fit on a notional 0--40 scale, although most modified scripts are difficult to assess and most scores very low.
+
+
+Format Overview
+-----------------
+
+All responses and questions are provided as both XML and line-delimited JSON.
+The former notably preserves the encoding of nested errors in the responses and makes the script--answer and paper--question hierarchy explicit, whereas the latter may be more convenient for applications that work at the answer level and do not make use of nested errors.
+
+| XML              | JSON            | Description                            |
+|------------------+-----------------+----------------------------------------|
+| <script>         |                 |                                        |
+| id               | id              | Unique script identifier               |
+|                  |                 | id+q: Unique answer identifier         |
+| session          | session         | Unique session identifier              |
+|                  |                 | session+q:  Unique question identifier |
+|                  |                 |                                        |
+| <learner>        |                 |                                        |
+| l1               | l1              | The candidate's mother tongue          |
+| age              | age             | The candidate's age or age bracket     |
+|                  |                 |                                        |
+| <results>        |                 |                                        |
+| s                | combined-score  | Script-level score (scale 0--40)       |
+|                  |                 |                                        |
+| <answer>         |                 |                                        |
+| q                | q               | Question number                        |
+|                  |                 |                                        |
+| <eval src="ex0"> |                 |                                        |
+| s                | score           | Original answer-level score (0--20)    |
+| s0               | score-old-scale | Original answer-level band score       |
+|                  |                 |                                        |
+| <eval src="exN"> |                 |                                        |
+| s       [for N>0 | new-scores      | Scores from remarking (test set only)  |
+|                  |                 |                                        |
+| <text>           | text            | Candidate response                     |
+| <e>              |                 | Inline error annotation                |
+| type             |                 | Error type                             |
+| <i>              |                 | Original incorrect text removed        |
+| <c>              |                 | New correct text inserted by annotator |
+|                  | edits[0][1]     | List of stand-off error annotations:   |
+|                  |                 | [start, end, correction, error type]   |
+
+The outlier scripts follow the same format with a modN- prefix to the id for the different types of modification.
+
+The prompts are encoded in a similar format:
+
+| XML        | JSON    | Description                            |
+|------------+---------+----------------------------------------|
+| <paper>    |         |                                        |
+| session    | session | Unique session identifier              |
+|            |         | session+q:  Unique question identifier |
+|            |         |                                        |
+| <question> |         |                                        |
+| q          | q       | Question number                        |
+| genre      | genre   | Genre                                  |
+|            |         |                                        |
+| <rubric>   | rubric  | Rubric (instructions)                  |
+| <text>     | text    | Main part of question                  |
